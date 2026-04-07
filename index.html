@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苏堤月·超然词话 - 苏轼诗词伴学助手</title>
+    <style>
+        /* 全局初始化 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            /* 古风渐变背景：淡青色到米黄色 */
+            background:
+                radial-gradient(ellipse at top right, rgba(255, 248, 240, 0.5) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(214, 240, 236, 0.5) 0%, transparent 50%),
+                linear-gradient(135deg, #f8f9f4 0%, #e8f3f0 50%, #fdfcf5 100%);
+            font-family: "KaiTi", "楷体", "STKaiti", "楷体_GB2312", serif;
+            color: #2a6a6a;
+        }
+
+        /* 装饰性背景纹理 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(90deg, rgba(42, 122, 116, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(42, 122, 116, 0.03) 1px, transparent 1px);
+            background-size: 100px 100px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 页面容器 */
+        .page-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部装饰线条 */
+        .top-decoration {
+            height: 4px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                #c9d6d3 20%,
+                #2a7a74 50%,
+                #c9d6d3 80%,
+                transparent 100%);
+            box-shadow: 0 2px 10px rgba(42, 122, 116, 0.3);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            padding: 24px 20px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(42, 122, 116, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 标题两侧装饰 */
+        .header::before,
+        .header::after {
+            content: "◈";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #8bbaba;
+            opacity: 0.6;
+        }
+
+        .header::before {
+            left: 20%;
+            animation: fadeInLeft 1s ease-out;
+        }
+
+        .header::after {
+            right: 20%;
+            animation: fadeInRight 1s ease-out;
+        }
+
+        /* 主标题样式 */
+        .page-title {
+            font-size: 28px;
+            color: #1d5f5f;
+            letter-spacing: 6px;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(42, 122, 116, 0.1);
+            position: relative;
+            display: inline-block;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        /* 标题下方的装饰线 */
+        .page-title::after {
+            content: "";
+            display: block;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #5a9e96, transparent);
+            margin: 12px auto 0;
+        }
+
+        /* 副标题 */
+        .subtitle {
+            font-size: 14px;
+            color: #6a9e9e;
+            letter-spacing: 3px;
+            margin-top: 8px;
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        /* 对话容器 */
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* iframe 容器 */
+        .iframe-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            height: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow:
+                0 8px 32px rgba(42, 122, 116, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.05),
+                inset 0 0 0 1px rgba(42, 122, 116, 0.05);
+            overflow: hidden;
+            position: relative;
+            animation: scaleIn 0.6s ease-out 0.5s backwards;
+        }
+
+        /* 边框装饰 */
+        .iframe-wrapper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg,
+                #e8f3f0,
+                #5a9e96,
+                #2a7a74,
+                #5a9e96,
+                #e8f3f0);
+            background-size: 200% 100%;
+            animation: gradientMove 4s ease-in-out infinite;
+        }
+
+        /* iframe 样式 */
+        #chat-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* 底部装饰 */
+        .footer-decoration {
+            height: 4px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                #c9d6d3 20%,
+                #2a7a74 50%,
+                #c9d6d3 80%,
+                transparent 100%);
+            box-shadow: 0 -2px 10px rgba(42, 122, 116, 0.2);
+        }
+
+        /* 动画定义 */
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 0.6;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 0.6;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 12px;
+            }
+
+            .page-title {
+                font-size: 22px;
+                letter-spacing: 3px;
+            }
+
+            .subtitle {
+                font-size: 12px;
+                letter-spacing: 2px;
+            }
+
+            .header::before,
+            .header::after {
+                font-size: 14px;
+                opacity: 0.4;
+            }
+
+            .header::before { left: 10%; }
+            .header::after { right: 10%; }
+
+            .chat-container {
+                padding: 12px;
+            }
+
+            .iframe-wrapper {
+                border-radius: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 18px;
+                letter-spacing: 2px;
+            }
+
+            .header::before,
+            .header::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- 顶部装饰线条 -->
+        <div class="top-decoration"></div>
+
+        <!-- 标题区域 -->
+        <header class="header">
+            <h1 class="page-title">苏堤月·超然词话</h1>
+            <p class="subtitle">苏轼诗词伴学助手</p>
+        </header>
+
+        <!-- 对话容器 -->
+        <div class="chat-container">
+            <div class="iframe-wrapper">
+                <iframe
+                    id="chat-iframe"
+                    src="https://doubao.com/bot/tXEGpSvX"
+                    style="width: 100%; height: 100%;"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- 底部装饰线条 -->
+        <div class="footer-decoration"></div>
+    </div>
+</body>
+</html>
